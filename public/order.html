@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Markab — Order</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garnet:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--cream:#F2E9DB;--green:#374732;--gold:#AA9850;--red:#7A3226;--black:#1A1A18;--sage:#C4C6A8;--sage-lt:#E6E9D6;--teal:#536D68;}
+html,body{background:var(--cream);min-height:100vh;}
+body{font-family:"Jost",sans-serif;color:var(--black);padding-bottom:100px;}
+.hdr{background:var(--green);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:20;}
+.hdr-left{display:flex;flex-direction:column;}
+.hdr-title{font-family:"Cormorant Garnet",serif;font-size:22px;font-weight:600;color:var(--cream);letter-spacing:1px;}
+.hdr-sub{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:2px;}
+.table-badge{background:rgba(242,233,219,.12);border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:1px;padding:6px 12px;border-radius:5px;text-align:center;}
+.table-badge b{color:var(--cream);font-size:14px;}
+.tabs{background:var(--cream);display:flex;border-bottom:1px solid var(--sage);overflow-x:auto;position:sticky;top:65px;z-index:19;-webkit-overflow-scrolling:touch;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:12px 16px;font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;flex-shrink:0;}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:600;}
+.content{padding:18px 16px 8px;}
+.cat-title{font-family:"Cormorant Garnet",serif;font-size:26px;font-weight:600;color:var(--green);margin-bottom:14px;}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;}
+.card{background:#fff;border:1px solid var(--sage-lt);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.card.unavailable{opacity:.5;}
+.card-info{flex:1;}
+.card-name{font-family:"Cormorant Garnet",serif;font-size:17px;font-weight:600;color:var(--green);}
+.card-sub{font-size:11px;color:var(--teal);margin-top:3px;line-height:1.5;}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.card-price{font-family:"Cormorant Garnet",serif;font-size:16px;font-weight:600;color:var(--red);}
+.soldout{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--red);background:rgba(122,50,38,.08);padding:3px 8px;border-radius:3px;}
+.qty-ctrl{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.qty-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--sage);background:#fff;font-size:16px;color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qty-btn:active{background:var(--sage-lt);}
+.qty-btn.add{background:var(--green);color:var(--cream);border-color:var(--green);}
+.qty-num{width:18px;text-align:center;font-weight:600;font-size:14px;}
+.cart-bar{position:fixed;bottom:0;left:0;right:0;background:var(--green);padding:14px 18px;display:none;align-items:center;justify-content:space-between;box-shadow:0 -4px 16px rgba(0,0,0,.15);z-index:30;}
+.cart-bar.show{display:flex;}
+.cart-bar-info{color:var(--cream);}
+.cart-bar-count{font-size:11px;letter-spacing:1px;color:var(--sage);}
+.cart-bar-total{font-family:"Cormorant Garnet",serif;font-size:20px;font-weight:600;}
+.cart-bar-btn{background:var(--gold);color:var(--black);font-weight:600;font-size:13px;letter-spacing:.5px;padding:12px 22px;border-radius:8px;border:none;cursor:pointer;}
+.overlay{position:fixed;inset:0;background:rgba(30,25,20,.85);z-index:100;opacity:0;pointer-events:none;transition:opacity .2s;display:flex;align-items:flex-end;}
+.overlay.open{opacity:1;pointer-events:all;}
+.sheet{background:var(--cream);width:100%;max-height:85vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:22px 20px;transform:translateY(20px);transition:transform .22s;}
+.overlay.open .sheet{transform:translateY(0);}
+.sheet-title{font-family:"Cormorant Garnet",serif;font-size:24px;font-weight:600;color:var(--green);margin-bottom:14px;}
+.sheet-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--sage-lt);}
+.sheet-item-name{font-weight:500;font-size:14px;}
+.sheet-item-price{font-size:13px;color:var(--teal);}
+.sheet-total-row{display:flex;justify-content:space-between;padding:16px 0 6px;font-family:"Cormorant Garnet",serif;font-size:20px;font-weight:600;color:var(--green);}
+.note-field{width:100%;border:1px solid var(--sage);border-radius:8px;padding:10px 12px;font-family:"Jost",sans-serif;font-size:13px;margin:12px 0;resize:none;background:#fff;}
+.send-btn{width:100%;background:var(--green);color:var(--cream);font-weight:600;font-size:14px;letter-spacing:.5px;padding:14px;border-radius:10px;border:none;cursor:pointer;margin-top:6px;}
+.send-btn:disabled{opacity:.5;}
+.close-sheet{width:100%;background:none;color:var(--teal);font-size:12px;padding:10px;border:none;margin-top:4px;cursor:pointer;}
+.success-icon{font-size:42px;text-align:center;margin-bottom:6px;}
+.success-text{text-align:center;font-family:"Cormorant Garnet",serif;font-size:20px;color:var(--green);margin-bottom:4px;}
+.success-sub{text-align:center;font-size:12px;color:var(--teal);margin-bottom:18px;}
+.order-history{padding:10px 16px 16px;}
+.order-hist-card{background:rgba(170,152,80,.08);border:1px solid rgba(170,152,80,.25);border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:11px;color:var(--teal);display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.order-hist-status{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:3px;font-weight:600;flex-shrink:0;}
+.status-new{background:rgba(122,50,38,.1);color:var(--red);}
+.status-preparing{background:rgba(170,152,80,.15);color:var(--gold);}
+.status-ready{background:rgba(55,71,50,.12);color:var(--green);}
+.status-served{background:var(--sage-lt);color:var(--teal);}
+.error-banner{background:var(--red);color:var(--cream);padding:10px 16px;font-size:12px;text-align:center;display:none;}
+.error-banner.show{display:block;}
+.loading-state{text-align:center;padding:40px 20px;color:var(--teal);font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-title">Markab</div>
+    <div class="hdr-sub">مركب · Order from your table</div>
+  </div>
+  <div class="table-badge">TABLE<br><b id="tableNum">—</b></div>
+</div>
+
+<div class="error-banner" id="errorBanner"></div>
+<div class="tabs" id="tabs"></div>
+<div class="content" id="content"><div class="loading-state">Loading menu…</div></div>
+<div class="order-history" id="orderHistory"></div>
+
+<div class="cart-bar" id="cartBar">
+  <div class="cart-bar-info">
+    <div class="cart-bar-count" id="cartCount">0 items</div>
+    <div class="cart-bar-total" id="cartTotal">0 SAR</div>
+  </div>
+  <button class="cart-bar-btn" onclick="openCart()">View order</button>
+</div>
+
+<div class="overlay" id="cartOverlay">
+  <div class="sheet">
+    <div class="sheet-title">Your order</div>
+    <div id="sheetItems"></div>
+    <div class="sheet-total-row"><span>Total</span><span id="sheetTotal">0 SAR</span></div>
+    <textarea class="note-field" id="orderNote" rows="2" placeholder="Notes for the kitchen (optional) — e.g. no sugar, extra napkins"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="submitOrder()">Send to kitchen</button>
+    <button class="close-sheet" onclick="closeCart()">Keep browsing</button>
+  </div>
+</div>
+
+<div class="overlay" id="successOverlay">
+  <div class="sheet">
+    <div class="success-icon">☕</div>
+    <div class="success-text">Order sent</div>
+    <div class="success-sub">Table <span id="successTable"></span> · We'll bring it out shortly</div>
+    <button class="send-btn" onclick="closeSuccess()">Done</button>
+  </div>
+</div>
+
+<script>
+// Same-origin API: this file is served by the same Express app as /api/*,
+// so no base URL configuration is needed. If you ever serve the frontend
+// from a different host than the backend, set API_BASE accordingly.
+const API_BASE = '';
+
+const params = new URLSearchParams(window.location.search);
+const tableNum = params.get('table') || '—';
+document.getElementById('tableNum').textContent = tableNum;
+document.getElementById('successTable').textContent = tableNum;
+
+let MENU = [];
+let cart = {}; // menuItemId -> qty
+let cur = 0;
+
+function showError(msg){
+  const el = document.getElementById('errorBanner');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=> el.classList.remove('show'), 4000);
+}
+
+async function loadMenu(){
+  try {
+    const res = await fetch(API_BASE + '/api/menu');
+    if(!res.ok) throw new Error('Menu request failed');
+    MENU = await res.json();
+    if(MENU.length === 0){
+      document.getElementById('content').innerHTML = '<div class="loading-state">Menu is being set up — check back shortly.</div>';
+      return;
+    }
+    render();
+  } catch(e){
+    console.error(e);
+    document.getElementById('content').innerHTML = '<div class="loading-state">Couldn\'t load the menu. Pull to refresh or try again in a moment.</div>';
+  }
+}
+
+function buildTabs(){
+  const t = document.getElementById('tabs');
+  t.innerHTML = '';
+  MENU.forEach((c,i)=>{
+    const d = document.createElement('div');
+    d.className = 'tab' + (i===cur?' active':'');
+    d.textContent = (c.icon || '') + '  ' + c.name;
+    d.onclick = ()=>{ cur=i; render(); };
+    t.appendChild(d);
+  });
+}
+
+function render(){
+  buildTabs();
+  const content = document.getElementById('content');
+  const c = MENU[cur];
+  if(!c){ content.innerHTML = ''; return; }
+  let html = '<div class="cat-title">'+c.name+'</div><div class="grid">';
+  c.items.forEach(item=>{
+    const qty = cart[item.id] || 0;
+    html += '<div class="card'+(item.available?'':' unavailable')+'">';
+    html += '<div class="card-info"><div class="card-name">'+item.name+'</div><div class="card-sub">'+(item.description||'')+'</div>';
+    html += '<div class="card-foot"><div class="card-price">'+Number(item.price).toFixed(2)+' <span style="font-size:10px;font-weight:300">SAR</span></div>';
+    if(!item.available) html += '<span class="soldout">Sold out today</span>';
+    html += '</div></div>';
+    if(item.available){
+      html += '<div class="qty-ctrl">';
+      if(qty>0){
+        html += '<button class="qty-btn" onclick="changeQty('+item.id+',-1)">−</button>';
+        html += '<span class="qty-num">'+qty+'</span>';
+      }
+      html += '<button class="qty-btn add" onclick="changeQty('+item.id+',1)">+</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  content.innerHTML = html;
+  updateCartBar();
+}
+
+function findItem(id){
+  for(const c of MENU){ const it = c.items.find(i=>i.id===id); if(it) return it; }
+}
+function changeQty(id, delta){
+  cart[id] = (cart[id]||0) + delta;
+  if(cart[id] <= 0) delete cart[id];
+  render();
+}
+function cartTotalPrice(){
+  return Object.entries(cart).reduce((sum,[id,qty])=> sum + Number(findItem(Number(id)).price)*qty, 0);
+}
+function cartCount(){
+  return Object.values(cart).reduce((a,b)=>a+b,0);
+}
+function updateCartBar(){
+  const bar = document.getElementById('cartBar');
+  const n = cartCount();
+  if(n>0){
+    bar.classList.add('show');
+    document.getElementById('cartCount').textContent = n + (n===1?' item':' items');
+    document.getElementById('cartTotal').textContent = cartTotalPrice().toFixed(2) + ' SAR';
+  } else {
+    bar.classList.remove('show');
+  }
+}
+function openCart(){
+  const sheet = document.getElementById('sheetItems');
+  let html = '';
+  Object.entries(cart).forEach(([id,qty])=>{
+    const item = findItem(Number(id));
+    html += '<div class="sheet-item"><div class="sheet-item-name">'+qty+'× '+item.name+'</div><div class="sheet-item-price">'+(Number(item.price)*qty).toFixed(2)+' SAR</div></div>';
+  });
+  sheet.innerHTML = html;
+  document.getElementById('sheetTotal').textContent = cartTotalPrice().toFixed(2) + ' SAR';
+  document.getElementById('cartOverlay').classList.add('open');
+}
+function closeCart(){ document.getElementById('cartOverlay').classList.remove('open'); }
+function closeSuccess(){
+  document.getElementById('successOverlay').classList.remove('open');
+  cart = {};
+  render();
+  loadOrderHistory();
+}
+
+async function submitOrder(){
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+
+  const items = Object.entries(cart).map(([id,qty])=> ({ menuItemId: Number(id), quantity: qty }));
+  const note = document.getElementById('orderNote').value.trim();
+
+  try {
+    const res = await fetch(API_BASE + '/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ table: tableNum, items, note })
+    });
+    const data = await res.json();
+    if(!res.ok){ throw new Error(data.error || 'Order failed'); }
+
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.getElementById('orderNote').value = '';
+    document.getElementById('successOverlay').classList.add('open');
+  } catch(e){
+    console.error('Order submit failed', e);
+    showError(e.message || 'Couldn\'t send your order — please try again.');
+    // Refresh menu in case the failure was due to an item going unavailable mid-order
+    loadMenu();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send to kitchen';
+  }
+}
+
+async function loadOrderHistory(){
+  const box = document.getElementById('orderHistory');
+  try {
+    const res = await fetch(API_BASE + '/api/orders?table=' + encodeURIComponent(tableNum));
+    if(!res.ok) throw new Error('Failed to load order history');
+    const orders = await res.json();
+    if(orders.length === 0){ box.innerHTML = ''; return; }
+    let html = '<div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--teal);margin-bottom:8px;">Your orders this visit</div>';
+    orders.slice(-5).reverse().forEach(o=>{
+      const itemsTxt = o.items.map(i=>i.quantity+'× '+i.name).join(', ');
+      html += '<div class="order-hist-card"><span>'+itemsTxt+'</span><span class="order-hist-status status-'+o.status+'">'+o.status+'</span></div>';
+    });
+    box.innerHTML = html;
+  } catch(e){ /* fail quietly, history is non-critical */ }
+}
+
+loadMenu();
+loadOrderHistory();
+setInterval(loadOrderHistory, 5000);
+</script>
+</body>
+</html>

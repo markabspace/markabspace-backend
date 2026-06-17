@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markab — Manage Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garnet:ital,wght@0,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--cream:#F2E9DB;--green:#374732;--gold:#AA9850;--red:#7A3226;--black:#1A1A18;--sage:#C4C6A8;--sage-lt:#E6E9D6;--teal:#536D68;}
+body{background:var(--cream);font-family:"Jost",sans-serif;color:var(--black);min-height:100vh;}
+.hdr{background:var(--green);padding:18px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--gold);}
+.hdr-title{font-family:"Cormorant Garnet",serif;font-size:24px;font-weight:600;color:var(--cream);}
+.back-link{font-size:11px;color:var(--gold);text-decoration:none;border:1px solid var(--gold);padding:6px 12px;border-radius:6px;}
+.wrap{max-width:700px;margin:0 auto;padding:20px 16px;}
+.cat-block{margin-bottom:24px;}
+.cat-name{font-family:"Cormorant Garnet",serif;font-size:20px;color:var(--green);margin-bottom:10px;}
+.item-row{background:#fff;border:1px solid var(--sage-lt);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.item-name{font-weight:500;font-size:14px;}
+.item-price{font-size:12px;color:var(--teal);margin-left:8px;}
+.toggle{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:6px 14px;border-radius:6px;border:1px solid;cursor:pointer;background:none;}
+.toggle.available{color:var(--green);border-color:var(--green);}
+.toggle.unavailable{color:var(--red);border-color:var(--red);background:rgba(122,50,38,.06);}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-title">Manage menu</div>
+  <a href="/dashboard.html" class="back-link">← Back to orders</a>
+</div>
+<div class="wrap" id="menuWrap">Loading…</div>
+
+<script>
+async function load(){
+  const res = await fetch('/api/menu');
+  const categories = await res.json();
+  const wrap = document.getElementById('menuWrap');
+  wrap.innerHTML = categories.map(cat => `
+    <div class="cat-block">
+      <div class="cat-name">${cat.icon || ''} ${cat.name}</div>
+      ${cat.items.map(item => `
+        <div class="item-row">
+          <div><span class="item-name">${item.name}</span><span class="item-price">${Number(item.price).toFixed(2)} SAR</span></div>
+          <button class="toggle ${item.available ? 'available' : 'unavailable'}" onclick="toggle(${item.id}, ${item.available})">
+            ${item.available ? 'In stock' : 'Sold out'}
+          </button>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+async function toggle(id, currentlyAvailable){
+  try {
+    const res = await fetch('/api/menu/items/'+id+'/availability', {
+      method: 'PATCH',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ available: !currentlyAvailable })
+    });
+    if(!res.ok) throw new Error('Update failed');
+    load();
+  } catch(e){
+    alert('Could not update item. Try again.');
+  }
+}
+
+load();
+</script>
+</body>
+</html>

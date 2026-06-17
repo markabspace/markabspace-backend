@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markab — Cashier Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garnet:ital,wght@0,500;0,600;0,700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--cream:#F2E9DB;--green:#374732;--gold:#AA9850;--red:#7A3226;--black:#1A1A18;--sage:#C4C6A8;--sage-lt:#E6E9D6;--teal:#536D68;}
+html,body{background:var(--green);min-height:100vh;}
+body{font-family:"Jost",sans-serif;color:var(--black);}
+.hdr{background:var(--black);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gold);}
+.hdr-title{font-family:"Cormorant Garnet",serif;font-size:26px;font-weight:600;color:var(--cream);}
+.hdr-sub{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:18px;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#7ABF7A;display:inline-block;margin-right:6px;animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.live{color:var(--cream);font-size:11px;letter-spacing:1px;display:flex;align-items:center;}
+.menu-link{font-size:11px;color:var(--gold);text-decoration:none;border:1px solid var(--gold);padding:6px 12px;border-radius:6px;letter-spacing:.5px;}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;padding:18px;min-height:calc(100vh - 70px);}
+.col{background:rgba(242,233,219,.06);border-radius:12px;padding:14px;display:flex;flex-direction:column;}
+.col-hdr{color:var(--cream);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;}
+.col-count{background:rgba(242,233,219,.15);border-radius:10px;padding:1px 8px;font-size:11px;}
+.cards{display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;}
+.order-card{background:var(--cream);border-radius:10px;padding:12px 14px;border-left:4px solid var(--gold);}
+.order-card.new{border-left-color:var(--red);}
+.order-card.preparing{border-left-color:var(--gold);}
+.order-card.ready{border-left-color:var(--green);}
+.order-card.served{border-left-color:var(--sage);opacity:.75;}
+.oc-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.oc-table{font-family:"Cormorant Garnet",serif;font-size:20px;font-weight:700;color:var(--green);}
+.oc-time{font-size:10px;color:var(--teal);}
+.oc-items{font-size:12px;line-height:1.6;color:var(--black);margin-bottom:8px;}
+.oc-items b{color:var(--green);}
+.oc-note{font-size:11px;color:var(--red);background:rgba(122,50,38,.07);padding:5px 8px;border-radius:5px;margin-bottom:8px;font-style:italic;}
+.oc-bottom{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.oc-total{font-size:12px;font-weight:600;color:var(--black);}
+.pay-toggle{font-size:9px;letter-spacing:.5px;text-transform:uppercase;padding:4px 9px;border-radius:4px;border:1px solid;cursor:pointer;font-weight:600;background:none;}
+.pay-toggle.unpaid{color:var(--red);border-color:var(--red);}
+.pay-toggle.paid{color:var(--green);border-color:var(--green);background:rgba(55,71,50,.08);}
+.oc-actions{display:flex;gap:6px;}
+.oc-btn{flex:1;border:none;border-radius:6px;padding:8px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;}
+.oc-btn.advance{background:var(--green);color:var(--cream);}
+.oc-btn.advance:hover{background:#2c3a28;}
+.oc-btn.back{background:transparent;color:var(--teal);border:1px solid var(--sage);}
+.empty-state{color:rgba(242,233,219,.35);font-size:12px;text-align:center;padding:30px 10px;}
+@media (max-width: 900px){ .cols{grid-template-columns:1fr 1fr;} }
+@media (max-width: 560px){ .cols{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-title">Markab — Orders</div>
+    <div class="hdr-sub">مركب · Cashier dashboard</div>
+  </div>
+  <div class="hdr-right">
+    <a href="/menu-admin.html" class="menu-link">Manage menu</a>
+    <div class="live"><span class="live-dot"></span>Live</div>
+  </div>
+</div>
+
+<div class="cols">
+  <div class="col">
+    <div class="col-hdr"><span>New</span><span class="col-count" id="count-new">0</span></div>
+    <div class="cards" id="col-new"></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><span>Preparing</span><span class="col-count" id="count-preparing">0</span></div>
+    <div class="cards" id="col-preparing"></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><span>Ready</span><span class="col-count" id="count-ready">0</span></div>
+    <div class="cards" id="col-ready"></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><span>Served</span><span class="col-count" id="count-served">0</span></div>
+    <div class="cards" id="col-served"></div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '';
+
+const STATUS_FLOW = {new:'preparing', preparing:'ready', ready:'served'};
+const STATUS_BACK = {preparing:'new', ready:'preparing', served:'ready'};
+const STATUS_LABEL = {new:'Start preparing', preparing:'Mark ready', ready:'Mark served'};
+
+function timeAgo(iso){
+  const mins = Math.floor((Date.now() - new Date(iso).getTime())/60000);
+  if(mins < 1) return 'just now';
+  if(mins === 1) return '1 min ago';
+  if(mins < 60) return mins+' min ago';
+  const hrs = Math.floor(mins/60);
+  return hrs+'h '+(mins%60)+'m ago';
+}
+
+async function fetchOrders(){
+  const res = await fetch(API_BASE + '/api/orders');
+  if(!res.ok) throw new Error('Failed to load orders');
+  return res.json();
+}
+
+function renderCard(o){
+  const itemsHtml = o.items.map(i=>'<div>'+i.quantity+'× <b>'+i.name+'</b></div>').join('');
+  let html = '<div class="order-card '+o.status+'" data-id="'+o.id+'">';
+  html += '<div class="oc-top"><span class="oc-table">Table '+o.table+'</span><span class="oc-time">'+timeAgo(o.createdAt)+'</span></div>';
+  html += '<div class="oc-items">'+itemsHtml+'</div>';
+  if(o.note) html += '<div class="oc-note">"'+o.note+'"</div>';
+  html += '<div class="oc-bottom">';
+  html += '<span class="oc-total">'+o.total.toFixed(2)+' SAR</span>';
+  html += '<button class="pay-toggle '+o.paymentStatus+'" onclick="togglePayment('+o.id+',\''+o.paymentStatus+'\')">'+(o.paymentStatus==='paid'?'✓ Paid':'Mark paid')+'</button>';
+  html += '</div>';
+  html += '<div class="oc-actions">';
+  if(STATUS_BACK[o.status]) html += '<button class="oc-btn back" onclick="setStatus('+o.id+',\''+STATUS_BACK[o.status]+'\')">Back</button>';
+  if(STATUS_FLOW[o.status]) html += '<button class="oc-btn advance" onclick="setStatus('+o.id+',\''+STATUS_FLOW[o.status]+'\')">'+STATUS_LABEL[o.status]+'</button>';
+  html += '</div></div>';
+  return html;
+}
+
+async function setStatus(id, newStatus){
+  try {
+    const res = await fetch(API_BASE + '/api/orders/'+id+'/status', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    });
+    if(!res.ok) throw new Error('Status update failed');
+    refresh();
+  } catch(e){ console.error(e); alert('Could not update order status. Check your connection and try again.'); }
+}
+
+async function togglePayment(id, currentStatus){
+  const newStatus = currentStatus === 'paid' ? 'unpaid' : 'paid';
+  try {
+    const res = await fetch(API_BASE + '/api/orders/'+id+'/payment', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paymentStatus: newStatus })
+    });
+    if(!res.ok) throw new Error('Payment update failed');
+    refresh();
+  } catch(e){ console.error(e); alert('Could not update payment status. Check your connection and try again.'); }
+}
+
+async function refresh(){
+  try {
+    const orders = await fetchOrders();
+    ['new','preparing','ready','served'].forEach(status=>{
+      const list = orders.filter(o=>o.status===status);
+      document.getElementById('count-'+status).textContent = list.length;
+      const container = document.getElementById('col-'+status);
+      container.innerHTML = list.length ? list.map(renderCard).join('') : '<div class="empty-state">No orders</div>';
+    });
+  } catch(e){
+    console.error('Dashboard refresh failed', e);
+  }
+}
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
